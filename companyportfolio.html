@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MARS — Modern Advanced Resource Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@200;300;400;500;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{
+  --navy:#0D2151;
+  --navy2:#0A1A3E;
+  --blue:#1565C0;
+  --blue2:#1976D2;
+  --sky:#4FC3F7;
+  --black:#080C14;
+  --white:#FFFFFF;
+  --offwhite:#F4F6FA;
+  --grey:#6B7A90;
+  --grey2:#AAB4C8;
+  --border:#DDE3EF;
+  --gold:#D4922A;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--white);color:var(--black);overflow-x:hidden;cursor:none;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--blue);}
+
+/* CURSOR */
+#cur{position:fixed;z-index:9999;pointer-events:none;width:10px;height:10px;border-radius:50%;background:var(--blue);transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;mix-blend-mode:multiply;}
+#cur2{position:fixed;z-index:9998;pointer-events:none;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(21,101,192,.4);transform:translate(-50%,-50%);transition:width .3s,height .3s;}
+body.hov #cur{width:46px;height:46px;background:rgba(21,101,192,.12);}
+body.hov #cur2{width:56px;height:56px;border-color:var(--blue);}
+@media(max-width:768px){#cur,#cur2{display:none;}body{cursor:auto;}}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:10000;background:var(--navy2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;}
+#loader-svg{width:200px;height:200px;}
+.hseg{fill:none;stroke:#4FC3F7;stroke-width:2;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;}
+#msig{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260;}
+#sw{fill:none;stroke:#4FC3F7;stroke-width:1.5;opacity:0;}
+.ld-wordmark{font-family:'Bebas Neue',sans-serif;font-size:.8rem;letter-spacing:.5em;color:rgba(79,195,247,.3);}
+#loader.out{animation:lout .8s ease forwards;}
+@keyframes lout{to{transform:translateY(-100%);}}
+#shatter{position:fixed;inset:0;z-index:9999;pointer-events:none;display:none;}
+.shard{position:absolute;background:var(--navy2);}
+
+/* HEADER */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:600;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 5%;height:70px;
+  transition:box-shadow .3s;
+}
+header.scrolled{box-shadow:0 2px 20px rgba(13,33,81,.1);}
+.logo-area{display:flex;align-items:center;gap:.75rem;text-decoration:none;}
+.logo-hex{width:42px;height:42px;filter:drop-shadow(0 2px 6px rgba(13,33,81,.2));}
+.logo-text{display:flex;flex-direction:column;line-height:1.1;}
+.logo-text strong{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.18em;color:var(--navy);}
+.logo-text span{font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--grey);}
+nav{display:flex;align-items:center;gap:2.5rem;}
+nav a{font-size:.78rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);text-decoration:none;transition:color .2s;cursor:none;}
+nav a:hover{color:var(--blue);}
+.nav-cta{background:var(--navy);color:var(--white) !important;padding:.5rem 1.4rem;border-radius:3px;transition:background .2s !important;}
+.nav-cta:hover{background:var(--blue) !important;}
+.nav-burger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;}
+.nav-burger span{display:block;width:22px;height:2px;background:var(--navy);border-radius:1px;}
+
+/* HERO */
+#hero{
+  position:relative;min-height:100vh;
+  background:var(--navy2);
+  display:flex;align-items:center;
+  overflow:hidden;
+  padding-top:70px;
+}
+.hero-bg-img{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(to right, rgba(10,26,62,.97) 45%, rgba(10,26,62,.6) 100%),
+    url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1600&q=80') center/cover no-repeat;
+}
+.hero-grid-lines{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(79,195,247,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(79,195,247,.04) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+.hero-inner{position:relative;z-index:2;width:100%;max-width:1200px;margin:0 auto;padding:0 5%;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.hero-left{}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--sky);margin-bottom:1.5rem;opacity:0;}
+.hero-badge::before{content:'';width:18px;height:1px;background:var(--sky);}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,6vw,6.5rem);line-height:1;letter-spacing:.03em;color:var(--white);margin-bottom:1rem;opacity:0;transform:translateY(24px);}
+.hero-title .accent{color:var(--sky);}
+.hero-sub{font-size:1rem;font-weight:300;line-height:1.75;color:rgba(255,255,255,.6);max-width:440px;margin-bottom:2.5rem;opacity:0;transform:translateY(16px);}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;opacity:0;transform:translateY(12px);}
+.btn-primary{display:inline-block;padding:.75rem 2rem;background:var(--blue);color:var(--white);text-decoration:none;font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;transition:background .2s,transform .15s;cursor:none;}
+.btn-primary:hover{background:#1976D2;transform:translateY(-2px);}
+.btn-outline{display:inline-block;padding:.75rem 2rem;border:1.5px solid rgba(255,255,255,.35);color:var(--white);text-decoration:none;font-size:.8rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;transition:border-color .2s,background .2s;cursor:none;}
+.btn-outline:hover{border-color:var(--white);background:rgba(255,255,255,.07);}
+
+/* hero right — image stack */
+.hero-right{position:relative;height:480px;}
+.hero-img-main{position:absolute;right:0;top:50%;transform:translateY(-50%);width:90%;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);}
+.hero-img-main img{width:100%;height:320px;object-fit:cover;display:block;}
+.hero-img-badge{position:absolute;bottom:30px;left:-10px;background:var(--white);border-radius:10px;padding:1rem 1.2rem;box-shadow:0 8px 30px rgba(13,33,81,.18);min-width:180px;}
+.hero-img-badge .num{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--navy);line-height:1;}
+.hero-img-badge .lbl{font-size:.68rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);}
+.hero-dots{position:absolute;top:20px;left:0;width:100px;height:100px;opacity:0;
+  background-image:radial-gradient(circle,var(--sky) 1px,transparent 1px);
+  background-size:10px 10px;}
+
+.hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;font-size:.55rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.35);}
+.s-line{width:1px;height:32px;background:linear-gradient(to bottom,transparent,rgba(79,195,247,.6));animation:sline 1.5s ease-in-out infinite;}
+@keyframes sline{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform:scaleY(1);transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+
+/* CLIENTS TICKER */
+.clients-bar{background:var(--offwhite);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1.5rem 0;overflow:hidden;}
+.clients-track{display:flex;gap:5rem;white-space:nowrap;align-items:center;will-change:transform;}
+.client-name{font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--grey2);}
+
+/* STATS */
+.stats-band{background:var(--navy);padding:3.5rem 5%;}
+.stats-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;}
+.stat-item{text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:3.2rem;color:var(--sky);line-height:1;margin-bottom:.3rem;}
+.stat-lbl{font-size:.72rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.5);}
+.stat-div{width:1px;background:rgba(255,255,255,.1);display:none;}
+
+/* ABOUT */
+#about{padding:7rem 5%;background:var(--white);}
+.section-inner{max-width:1100px;margin:0 auto;}
+.section-tag{font-size:.62rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--blue);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;}
+.section-tag::before{content:'';width:20px;height:2px;background:var(--blue);border-radius:1px;}
+.section-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,5vw,4.5rem);letter-spacing:.03em;color:var(--navy);line-height:1.05;margin-bottom:1.5rem;}
+.section-h .accent{color:var(--blue);}
+
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.about-left p{font-size:.95rem;font-weight:300;line-height:1.85;color:var(--grey);margin-bottom:1.5rem;}
+.about-left p strong{color:var(--navy);font-weight:600;}
+.about-pillars{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem;}
+.pillar{padding:1.2rem;border:1px solid var(--border);border-radius:8px;transition:border-color .2s,box-shadow .2s;}
+.pillar:hover{border-color:var(--blue);box-shadow:0 4px 20px rgba(21,101,192,.08);}
+.pillar-icon{font-size:1.4rem;margin-bottom:.5rem;}
+.pillar-name{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);}
+.pillar-text{font-size:.78rem;font-weight:300;color:var(--grey);margin-top:.25rem;}
+.about-right{position:relative;}
+.about-img-main{width:100%;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(13,33,81,.12);}
+.about-img-main img{width:100%;height:400px;object-fit:cover;display:block;}
+.about-badge{position:absolute;bottom:-20px;left:-20px;background:var(--navy);color:var(--white);border-radius:10px;padding:1.2rem 1.5rem;box-shadow:0 8px 24px rgba(13,33,81,.3);}
+.about-badge .big{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--sky);line-height:1;}
+.about-badge .sm{font-size:.65rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);}
+
+/* SERVICES */
+#services{padding:7rem 5%;background:var(--offwhite);}
+.services-intro{max-width:600px;margin-bottom:4rem;}
+.svc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.svc-card{background:var(--white);padding:0;position:relative;overflow:hidden;cursor:none;transition:transform .3s;}
+.svc-card:hover{z-index:2;transform:scale(1.01);}
+.svc-card-img{width:100%;height:260px;object-fit:cover;display:block;transition:transform .4s;}
+.svc-card:hover .svc-card-img{transform:scale(1.04);}
+.svc-card-img-wrap{overflow:hidden;position:relative;}
+.svc-card-img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(10,26,62,.85));pointer-events:none;}
+.svc-card-label{position:absolute;bottom:0;left:0;right:0;padding:1.5rem;}
+.svc-card-label h3{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.04em;color:var(--white);margin-bottom:.3rem;}
+.svc-card-label p{font-size:.8rem;font-weight:300;color:rgba(255,255,255,.7);line-height:1.5;}
+.svc-card-body{padding:1.5rem 1.8rem;}
+.svc-card-tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem;}
+.svc-tag{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.3rem .7rem;border:1px solid var(--border);border-radius:30px;color:var(--navy);}
+.svc-divider{width:1px;background:var(--border);}
+.svc-divider-h{height:1px;background:var(--border);}
+/* grid borders */
+.svc-card:nth-child(1){border-right:1px solid var(--border);border-bottom:1px solid var(--border);}
+.svc-card:nth-child(2){border-bottom:1px solid var(--border);}
+.svc-card:nth-child(3){border-right:1px solid var(--border);}
+
+/* IMAGE GRID — like the reference sites */
+.img-showcase{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;gap:1rem;margin-top:4rem;}
+.img-tile{border-radius:10px;overflow:hidden;position:relative;cursor:none;}
+.img-tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s;}
+.img-tile:hover img{transform:scale(1.05);}
+.img-tile-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(13,33,81,.8) 0%,transparent 55%);}
+.img-tile-label{position:absolute;bottom:0;left:0;right:0;padding:1.2rem;color:var(--white);}
+.img-tile-label strong{display:block;font-size:.9rem;font-weight:700;letter-spacing:.05em;}
+.img-tile-label span{font-size:.7rem;color:rgba(255,255,255,.65);}
+.img-tile.tall{grid-row:span 2;}
+.img-tile.tall img{height:100%;min-height:400px;}
+
+/* WHY US */
+#why{padding:7rem 5%;background:var(--white);}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;margin-top:4rem;}
+.why-img{border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(13,33,81,.1);}
+.why-img img{width:100%;height:480px;object-fit:cover;display:block;}
+.feature-list{display:flex;flex-direction:column;gap:1.5rem;}
+.feat-item{display:flex;gap:1.2rem;align-items:flex-start;}
+.feat-num{
+  flex-shrink:0;width:42px;height:42px;border-radius:8px;
+  background:var(--navy);color:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.05em;
+}
+.feat-text h4{font-size:.9rem;font-weight:700;color:var(--navy);margin-bottom:.3rem;}
+.feat-text p{font-size:.83rem;font-weight:300;line-height:1.65;color:var(--grey);}
+.feat-item:hover .feat-num{background:var(--blue);}
+
+/* CLIENTS */
+#clients{padding:6rem 5%;background:var(--offwhite);text-align:center;}
+.clients-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3rem 5rem;margin-top:3.5rem;}
+.client-logo{
+  font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.2em;
+  color:var(--grey2);transition:color .2s;
+  display:flex;align-items:center;gap:.5rem;
+}
+.client-logo:hover{color:var(--navy);}
+.client-logo-icon{
+  width:36px;height:36px;border-radius:6px;
+  background:var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:.9rem;
+}
+
+/* MARQUEE */
+#marquee{background:var(--navy);overflow:hidden;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);}
+.mrow{padding:1.2rem 0;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.05);}
+.mrow:last-child{border:none;}
+.mtrack{display:flex;gap:5rem;white-space:nowrap;font-family:'Bebas Neue',sans-serif;font-size:clamp(1.6rem,3.5vw,3.5rem);letter-spacing:.08em;will-change:transform;}
+#mt1{color:rgba(255,255,255,.08);-webkit-text-stroke:1px rgba(79,195,247,.25);}
+#mt2{color:rgba(255,255,255,.75);}
+#mt3{color:rgba(255,255,255,.08);-webkit-text-stroke:1px rgba(255,255,255,.15);}
+.mac{color:var(--sky);-webkit-text-stroke:none !important;}
+.mag2{color:var(--gold);-webkit-text-stroke:none !important;}
+
+/* DROP SECTION */
+#drop{padding:7rem 5%;background:var(--white);}
+.drop-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.drop-text .section-tag{margin-bottom:1rem;}
+.drop-text h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,5vw,4.5rem);letter-spacing:.03em;color:var(--navy);line-height:1.05;margin-bottom:1.5rem;}
+.drop-text h2 .accent{color:var(--blue);}
+.drop-text p{font-size:.9rem;font-weight:300;line-height:1.8;color:var(--grey);margin-bottom:2rem;}
+#drop-stage{position:relative;width:100%;height:380px;display:flex;align-items:center;justify-content:center;}
+#folder-g{width:150px;position:absolute;top:0;left:50%;transform:translateX(-50%);filter:drop-shadow(0 4px 16px rgba(21,101,192,.2));}
+#glass-line{position:absolute;bottom:80px;left:5%;right:5%;height:1px;background:linear-gradient(to right,transparent,rgba(21,101,192,.4),transparent);opacity:0;}
+#crack-svg{position:absolute;bottom:60px;left:0;right:0;width:100%;height:70px;opacity:0;overflow:visible;}
+#flr-shad{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);width:50px;height:7px;background:rgba(21,101,192,.25);border-radius:50%;filter:blur(5px);opacity:0;}
+#steam-host{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);width:160px;height:50px;pointer-events:none;}
+#drop-msg{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:.9rem;font-weight:500;color:var(--navy);opacity:0;}
+#drop-msg strong{color:var(--blue);}
+
+/* CONTACT */
+#contact{padding:7rem 5%;background:var(--navy2);}
+.contact-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;}
+.contact-left .section-tag{color:var(--sky);}
+.contact-left .section-tag::before{background:var(--sky);}
+.contact-left h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,5vw,4.5rem);letter-spacing:.03em;color:var(--white);line-height:1.05;margin-bottom:1.5rem;}
+.contact-left h2 .accent{color:var(--sky);}
+.contact-left p{font-size:.9rem;font-weight:300;line-height:1.8;color:rgba(255,255,255,.55);margin-bottom:2rem;}
+.phone-list{display:flex;flex-direction:column;gap:.75rem;margin-bottom:1.5rem;}
+.phone-item{display:flex;align-items:center;gap:.75rem;}
+.phone-icon{width:36px;height:36px;border-radius:8px;background:rgba(79,195,247,.12);border:1px solid rgba(79,195,247,.2);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.phone-num{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.1em;color:var(--sky);text-decoration:none;transition:color .2s;}
+.phone-num:hover{color:var(--white);}
+.email-row{display:flex;align-items:center;gap:.75rem;}
+.email-row a{font-size:.85rem;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;}
+.email-row a:hover{color:var(--sky);}
+
+.contact-right{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:2.5rem;}
+.form-group{margin-bottom:1.2rem;}
+.form-group label{display:block;font-size:.68rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:.5rem;}
+.form-group input,.form-group textarea,.form-group select{
+  width:100%;padding:.75rem 1rem;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:6px;color:var(--white);
+  font-family:'Outfit',sans-serif;font-size:.88rem;
+  transition:border-color .2s;outline:none;
+}
+.form-group input:focus,.form-group textarea:focus{border-color:rgba(79,195,247,.5);}
+.form-group textarea{height:100px;resize:vertical;}
+.form-group select option{background:var(--navy2);color:var(--white);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-submit{width:100%;padding:.85rem;background:var(--blue);color:var(--white);border:none;border-radius:6px;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;cursor:none;transition:background .2s;}
+.form-submit:hover{background:#1976D2;}
+
+/* FOOTER */
+footer{background:var(--black);padding:3rem 5% 1.5rem;}
+.footer-top{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:3rem;padding-bottom:2.5rem;border-bottom:1px solid rgba(255,255,255,.07);}
+.foot-brand .logo-text strong{color:var(--sky);}
+.foot-brand .logo-text span{color:rgba(255,255,255,.3);}
+.foot-brand p{font-size:.8rem;font-weight:300;line-height:1.7;color:rgba(255,255,255,.4);margin-top:1rem;max-width:220px;}
+.foot-col h4{font-size:.65rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:1.2rem;}
+.foot-col a{display:block;font-size:.78rem;color:rgba(255,255,255,.5);text-decoration:none;margin-bottom:.6rem;transition:color .2s;}
+.foot-col a:hover{color:var(--sky);}
+.footer-bottom{max-width:1100px;margin:1.5rem auto 0;display:flex;align-items:center;justify-content:space-between;font-size:.7rem;color:rgba(255,255,255,.25);}
+.social-links{display:flex;gap:.75rem;}
+.social-links a{width:32px;height:32px;border-radius:6px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.4);font-size:.8rem;text-decoration:none;transition:border-color .2s,color .2s;}
+.social-links a:hover{border-color:var(--sky);color:var(--sky);}
+
+/* SCROLL REVEAL */
+.sr{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease;}
+.sr-l{opacity:0;transform:translateX(-35px);transition:opacity .7s ease,transform .7s ease;}
+.sr-r{opacity:0;transform:translateX(35px);transition:opacity .7s ease,transform .7s ease;}
+.sr.v,.sr-l.v,.sr-r.v{opacity:1;transform:none;}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;}
+  .hero-right{display:none;}
+  .about-grid,.why-grid,.drop-inner,.contact-inner{grid-template-columns:1fr;}
+  .stats-inner{grid-template-columns:repeat(2,1fr);}
+  .svc-grid{grid-template-columns:1fr;}
+  .svc-card:nth-child(1){border-right:none;}
+  .img-showcase{grid-template-columns:1fr 1fr;}
+  .img-tile.tall{grid-row:span 1;}
+  .img-tile.tall img{min-height:180px;}
+  footer .footer-top{grid-template-columns:1fr 1fr;}
+  nav{display:none;}
+  .nav-burger{display:flex;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <svg id="loader-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="200" height="200">
+    <line class="hseg" id="hs1" x1="100" y1="10"  x2="174" y2="52"/>
+    <line class="hseg" id="hs2" x1="174" y1="52"  x2="174" y2="148"/>
+    <line class="hseg" id="hs3" x1="174" y1="148" x2="100" y2="190"/>
+    <line class="hseg" id="hs4" x1="100" y1="190" x2="26"  y2="148"/>
+    <line class="hseg" id="hs5" x1="26"  y1="148" x2="26"  y2="52"/>
+    <line class="hseg" id="hs6" x1="26"  y1="52"  x2="100" y2="10"/>
+    <path id="msig" d="M72,135 L72,76 L100,110 L128,76 L128,135"/>
+    <circle id="sw" cx="100" cy="100" r="2" fill="none" stroke="#4FC3F7" stroke-width="1.5" opacity="0"/>
+  </svg>
+  <div class="ld-wordmark">Modern Advanced Resource Solutions</div>
+</div>
+<div id="shatter"></div>
+
+<!-- HEADER -->
+<header id="hdr">
+  <a href="#" class="logo-area">
+    <svg class="logo-hex" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="lhg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0D2151"/><stop offset="100%" stop-color="#1565C0"/></linearGradient></defs>
+      <polygon points="50,5 91,27.5 91,72.5 50,95 9,72.5 9,27.5" fill="url(#lhg)"/>
+      <text x="50" y="57" font-family="Bebas Neue,sans-serif" font-size="24" fill="white" text-anchor="middle" letter-spacing="1">M</text>
+      <circle cx="50" cy="5" r="3" fill="#4FC3F7"/>
+    </svg>
+    <div class="logo-text">
+      <strong>MARS</strong>
+      <span>Modern Advanced Resource Solutions</span>
+    </div>
+  </a>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#why">Why MARS</a>
+    <a href="#clients">Clients</a>
+    <a href="#contact" class="nav-cta">Contact Us</a>
+  </nav>
+  <button class="nav-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-img"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-badge" id="hb">Dar es Salaam, Tanzania</div>
+      <h1 class="hero-title" id="ht">Modern<br>Advanced<br><span class="accent">Resource</span><br>Solutions</h1>
+      <p class="hero-sub" id="hs">One trusted partner for cleaning, construction, logistics and poultry supply. Delivering excellence across four pillars of industry.</p>
+      <div class="hero-btns" id="hbtn">
+        <a href="#services" class="btn-primary">Our Services</a>
+        <a href="#contact" class="btn-outline">Get in Touch</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-dots" id="hdots"></div>
+      <div class="hero-img-main" id="him">
+        <!-- Logistics/warehouse image -->
+        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=800&q=80" alt="MARS Logistics operations"/>
+      </div>
+      <div class="hero-img-badge" id="hibadge">
+        <div class="num">15+</div>
+        <div class="lbl">Years of Experience</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="s-line"></div><span>Scroll</span></div>
+</section>
+
+<!-- CLIENTS TICKER -->
+<div class="clients-bar">
+  <div class="clients-track" id="clients-tick">
+    <span class="client-name">Equinor</span>
+    <span class="client-name">·</span>
+    <span class="client-name">Dangote</span>
+    <span class="client-name">·</span>
+    <span class="client-name">US Embassy</span>
+    <span class="client-name">·</span>
+    <span class="client-name">WFP</span>
+    <span class="client-name">·</span>
+    <span class="client-name">Perseus Mining</span>
+    <span class="client-name">·</span>
+    <span class="client-name">SEM Caterpillar</span>
+    <span class="client-name">·</span>
+    <span class="client-name">Bakhresa Group</span>
+    <span class="client-name">·</span>
+    <span class="client-name">Equinor</span>
+    <span class="client-name">·</span>
+    <span class="client-name">Dangote</span>
+    <span class="client-name">·</span>
+    <span class="client-name">US Embassy</span>
+    <span class="client-name">·</span>
+    <span class="client-name">WFP</span>
+    <span class="client-name">·</span>
+    <span class="client-name">Perseus Mining</span>
+    <span class="client-name">·</span>
+    <span class="client-name">SEM Caterpillar</span>
+    <span class="client-name">·</span>
+    <span class="client-name">Bakhresa Group</span>
+    <span class="client-name">·</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-band">
+  <div class="stats-inner">
+    <div class="stat-item sr"><div class="stat-num" data-target="200">0</div><div class="stat-lbl">Clients Served</div></div>
+    <div class="stat-item sr d1"><div class="stat-num" data-target="15">0</div><div class="stat-lbl">Years Experience</div></div>
+    <div class="stat-item sr d2"><div class="stat-num" data-target="98">0</div><div class="stat-lbl">% Client Retention</div></div>
+    <div class="stat-item sr d3"><div class="stat-num" data-target="4">0</div><div class="stat-lbl">Core Services</div></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-left">
+        <div class="section-tag sr">About MARS</div>
+        <h2 class="section-h sr d1">One Partner.<br><span class="accent">Four Pillars.</span></h2>
+        <p class="sr d2"><strong>Modern Advanced Resource Solutions (MARS)</strong> is a Dar es Salaam–based corporate services company delivering excellence across cleaning, construction, logistics, and poultry supply.</p>
+        <p class="sr d2">We exist because businesses deserve one trusted partner they can rely on — not five vendors. Our integrated model means quality, accountability, and consistency on every engagement.</p>
+        <div class="about-pillars">
+          <div class="pillar sr d1"><div class="pillar-icon">🧹</div><div class="pillar-name">Cleaning</div><div class="pillar-text">Commercial & industrial</div></div>
+          <div class="pillar sr d2"><div class="pillar-icon">🏗️</div><div class="pillar-name">Construction</div><div class="pillar-text">Build & project management</div></div>
+          <div class="pillar sr d3"><div class="pillar-icon">🚛</div><div class="pillar-name">Logistics</div><div class="pillar-text">End-to-end freight</div></div>
+          <div class="pillar sr d4"><div class="pillar-icon">🐓</div><div class="pillar-name">Poultry</div><div class="pillar-text">Farm-to-table supply</div></div>
+        </div>
+      </div>
+      <div class="about-right sr-r">
+        <div class="about-img-main">
+          <img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=700&q=80" alt="MARS professional team"/>
+        </div>
+        <div class="about-badge">
+          <div class="big">200+</div>
+          <div class="sm">Corporate Clients</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-inner">
+    <div class="services-intro">
+      <div class="section-tag sr">Our Services</div>
+      <h2 class="section-h sr d1">What We <span class="accent">Deliver</span></h2>
+      <p class="sr d2" style="font-size:.9rem;font-weight:300;line-height:1.8;color:var(--grey);">Four specialist service lines, unified under one roof. Each team is trained, certified, and held to exacting standards.</p>
+    </div>
+
+    <!-- 4-up image grid like reference site 3 -->
+    <div class="svc-grid">
+      <!-- Cleaning -->
+      <div class="svc-card sr">
+        <div class="svc-card-img-wrap">
+          <img class="svc-card-img" src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=700&q=80" alt="Cleaning Services"/>
+          <div class="svc-card-img-overlay"></div>
+          <div class="svc-card-label">
+            <h3>Cleaning Services</h3>
+            <p>Professional commercial & industrial cleaning</p>
+          </div>
+        </div>
+        <div class="svc-card-body">
+          <p style="font-size:.83rem;font-weight:300;line-height:1.65;color:var(--grey);">Vetted teams, standardised protocols and guaranteed outcomes — from corporate offices to large-scale industrial facilities.</p>
+          <div class="svc-card-tags">
+            <span class="svc-tag">Commercial</span>
+            <span class="svc-tag">Industrial</span>
+            <span class="svc-tag">Residential</span>
+          </div>
+        </div>
+      </div>
+      <!-- Construction -->
+      <div class="svc-card sr d1">
+        <div class="svc-card-img-wrap">
+          <img class="svc-card-img" src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=700&q=80" alt="Construction"/>
+          <div class="svc-card-img-overlay"></div>
+          <div class="svc-card-label">
+            <h3>Construction</h3>
+            <p>Full-scale build & project management</p>
+          </div>
+        </div>
+        <div class="svc-card-body">
+          <p style="font-size:.83rem;font-weight:300;line-height:1.65;color:var(--grey);">From groundwork to finishing — quality and safety are non-negotiable. Every project delivered on time, every time.</p>
+          <div class="svc-card-tags">
+            <span class="svc-tag">Civil Works</span>
+            <span class="svc-tag">Fit-Out</span>
+            <span class="svc-tag">Project Mgmt</span>
+          </div>
+        </div>
+      </div>
+      <!-- Logistics -->
+      <div class="svc-card sr d2">
+        <div class="svc-card-img-wrap">
+          <img class="svc-card-img" src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=700&q=80" alt="Logistics"/>
+          <div class="svc-card-img-overlay"></div>
+          <div class="svc-card-label">
+            <h3>Logistics</h3>
+            <p>End-to-end supply chain solutions</p>
+          </div>
+        </div>
+        <div class="svc-card-body">
+          <p style="font-size:.83rem;font-weight:300;line-height:1.65;color:var(--grey);">Your cargo moves efficiently, safely, and on schedule — tracked in real time from origin to destination across Africa.</p>
+          <div class="svc-card-tags">
+            <span class="svc-tag">Freight</span>
+            <span class="svc-tag">Supply Chain</span>
+            <span class="svc-tag">Last Mile</span>
+          </div>
+        </div>
+      </div>
+      <!-- Poultry -->
+      <div class="svc-card sr d3">
+        <div class="svc-card-img-wrap">
+          <img class="svc-card-img" src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=700&q=80" alt="Poultry Supply"/>
+          <div class="svc-card-img-overlay"></div>
+          <div class="svc-card-label">
+            <h3>Poultry Supply</h3>
+            <p>Farm-fresh, responsibly raised</p>
+          </div>
+        </div>
+        <div class="svc-card-body">
+          <p style="font-size:.83rem;font-weight:300;line-height:1.65;color:var(--grey);">Consistent quality, ethical sourcing, and reliable delivery networks that scale with your business demand.</p>
+          <div class="svc-card-tags">
+            <span class="svc-tag">Farm Fresh</span>
+            <span class="svc-tag">B2B Supply</span>
+            <span class="svc-tag">Distribution</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- image showcase like reference site 1 & 3 -->
+    <div class="img-showcase">
+      <div class="img-tile tall sr">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Industrial cleaning team"/>
+        <div class="img-tile-overlay"></div>
+        <div class="img-tile-label"><strong>On-Site Excellence</strong><span>Cleaning & Maintenance</span></div>
+      </div>
+      <div class="img-tile sr d1" style="height:200px;">
+        <img src="https://images.unsplash.com/photo-1590674899484-d5640e854abe?w=600&q=80" alt="Construction site"/>
+        <div class="img-tile-overlay"></div>
+        <div class="img-tile-label"><strong>Built to Last</strong><span>Construction Projects</span></div>
+      </div>
+      <div class="img-tile sr d2" style="height:200px;">
+        <img src="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=600&q=80" alt="Logistics trucks"/>
+        <div class="img-tile-overlay"></div>
+        <div class="img-tile-label"><strong>Always Moving</strong><span>Logistics & Freight</span></div>
+      </div>
+      <div class="img-tile sr d1" style="height:200px;">
+        <img src="https://images.unsplash.com/photo-1591278169757-deac26e49555?w=600&q=80" alt="Fresh produce"/>
+        <div class="img-tile-overlay"></div>
+        <div class="img-tile-label"><strong>Farm to Table</strong><span>Poultry Supply</span></div>
+      </div>
+      <div class="img-tile sr d3" style="height:200px;">
+        <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=600&q=80" alt="Professional team"/>
+        <div class="img-tile-overlay"></div>
+        <div class="img-tile-label"><strong>Our Team</strong><span>200+ Professionals</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="section-inner">
+    <div class="why-grid">
+      <div class="why-img sr-l">
+        <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=700&q=80" alt="MARS team meeting"/>
+      </div>
+      <div>
+        <div class="section-tag sr">Why Choose MARS</div>
+        <h2 class="section-h sr d1">Built for<br><span class="accent">Performance</span></h2>
+        <div class="feature-list" style="margin-top:2.5rem;">
+          <div class="feat-item sr d1">
+            <div class="feat-num">01</div>
+            <div class="feat-text"><h4>Single Point of Contact</h4><p>One account manager, one invoice, one relationship — covering all four service lines simultaneously.</p></div>
+          </div>
+          <div class="feat-item sr d2">
+            <div class="feat-num">02</div>
+            <div class="feat-text"><h4>Vetted & Certified Teams</h4><p>Every operative is background-checked, trained, and certified before they step on your site.</p></div>
+          </div>
+          <div class="feat-item sr d3">
+            <div class="feat-num">03</div>
+            <div class="feat-text"><h4>Eco-Friendly Practices</h4><p>Environmentally responsible methods across all services — protecting people, property, and planet.</p></div>
+          </div>
+          <div class="feat-item sr d4">
+            <div class="feat-num">04</div>
+            <div class="feat-text"><h4>Flexible & Scalable Plans</h4><p>From one-off contracts to long-term retainers — transparent pricing that grows with your business.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section id="clients">
+  <div class="section-inner">
+    <div class="section-tag sr" style="justify-content:center;">Our Clients</div>
+    <h2 class="section-h sr d1" style="text-align:center;">Trusted by <span class="accent">Industry Leaders</span></h2>
+    <p class="sr d2" style="text-align:center;font-size:.9rem;font-weight:300;color:var(--grey);max-width:500px;margin:0 auto;">From global corporations to government agencies — MARS is the partner of choice.</p>
+    <div class="clients-grid">
+      <div class="client-logo sr"><div class="client-logo-icon">⚡</div>Equinor</div>
+      <div class="client-logo sr d1"><div class="client-logo-icon">🏭</div>Dangote Group</div>
+      <div class="client-logo sr d2"><div class="client-logo-icon">🇺🇸</div>US Embassy DSM</div>
+      <div class="client-logo sr d3"><div class="client-logo-icon">🌍</div>World Food Programme</div>
+      <div class="client-logo sr d1"><div class="client-logo-icon">⛏️</div>Perseus Mining</div>
+      <div class="client-logo sr d2"><div class="client-logo-icon">🔧</div>SEM Caterpillar</div>
+      <div class="client-logo sr d3"><div class="client-logo-icon">🏢</div>Bakhresa Group</div>
+      <div class="client-logo sr d4"><div class="client-logo-icon">🚢</div>GSM Logistics</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div id="marquee">
+  <div class="mrow"><div class="mtrack" id="mt1">
+    <span>The right resources</span><span class="mac"> ✦ </span>
+    <span>In the right place</span><span class="mac"> ✦ </span>
+    <span>At the right time</span><span class="mac"> ✦ </span>
+    <span>The right resources</span><span class="mac"> ✦ </span>
+    <span>In the right place</span><span class="mac"> ✦ </span>
+    <span>At the right time</span><span class="mac"> ✦ </span>
+  </div></div>
+  <div class="mrow"><div class="mtrack" id="mt2">
+    <span>Cleaning</span><span class="mag2"> · </span>
+    <span>Construction</span><span class="mag2"> · </span>
+    <span>Logistics</span><span class="mag2"> · </span>
+    <span>Poultry</span><span class="mag2"> · </span>
+    <span>Cleaning</span><span class="mag2"> · </span>
+    <span>Construction</span><span class="mag2"> · </span>
+    <span>Logistics</span><span class="mag2"> · </span>
+    <span>Poultry</span><span class="mag2"> · </span>
+  </div></div>
+  <div class="mrow"><div class="mtrack" id="mt3">
+    <span>Modern</span><span class="mac"> — </span>
+    <span>Advanced</span><span class="mac"> — </span>
+    <span>Resource</span><span class="mac"> — </span>
+    <span>Solutions</span><span class="mac"> — </span>
+    <span>Modern</span><span class="mac"> — </span>
+    <span>Advanced</span><span class="mac"> — </span>
+    <span>Resource</span><span class="mac"> — </span>
+    <span>Solutions</span><span class="mac"> — </span>
+  </div></div>
+</div>
+
+<!-- DROP -->
+<section id="drop">
+  <div class="drop-inner">
+    <div class="drop-text">
+      <div class="section-tag sr">How It Works</div>
+      <h2 class="sr d1">Drop It.<br><span class="accent">We Handle It.</span></h2>
+      <p class="sr d2">Hand us the brief and our teams take over — from planning and procurement through execution and delivery. You focus on growth. We handle the rest.</p>
+      <a href="#contact" class="btn-primary sr d3" style="display:inline-block;">Start a Project</a>
+    </div>
+    <div id="drop-stage">
+      <svg id="folder-g" viewBox="0 0 155 185" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1A3A6C"/><stop offset="100%" stop-color="#0D2151"/></linearGradient></defs>
+        <rect x="4" y="26" width="147" height="155" rx="8" fill="url(#fg)" stroke="rgba(79,195,247,.35)" stroke-width="1.4"/>
+        <path d="M4,26 Q4,16 14,16 L56,16 Q63,16 68,24 L78,34 L4,34 Z" fill="rgba(79,195,247,.1)" stroke="rgba(79,195,247,.25)" stroke-width="1"/>
+        <rect x="16" y="55" width="123" height="36" rx="6" fill="rgba(79,195,247,.07)" stroke="rgba(79,195,247,.2)" stroke-width="1"/>
+        <text x="77.5" y="79" font-family="Bebas Neue,sans-serif" font-size="21" fill="#4FC3F7" text-anchor="middle" letter-spacing="5">MARS</text>
+        <line x1="16" y1="105" x2="139" y2="105" stroke="rgba(255,255,255,.1)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="16" y1="120" x2="115" y2="120" stroke="rgba(255,255,255,.07)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="16" y1="135" x2="125" y2="135" stroke="rgba(255,255,255,.07)" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div id="glass-line"></div>
+      <svg id="crack-svg" viewBox="0 0 300 70" xmlns="http://www.w3.org/2000/svg">
+        <line x1="150" y1="0" x2="55"  y2="55" stroke="rgba(21,101,192,.5)" stroke-width=".9"/>
+        <line x1="150" y1="0" x2="250" y2="50" stroke="rgba(21,101,192,.5)" stroke-width=".9"/>
+        <line x1="150" y1="0" x2="120" y2="68" stroke="rgba(21,101,192,.3)" stroke-width=".7"/>
+        <line x1="150" y1="0" x2="185" y2="65" stroke="rgba(21,101,192,.3)" stroke-width=".7"/>
+      </svg>
+      <div id="flr-shad"></div>
+      <div id="steam-host"></div>
+      <div id="drop-msg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-left">
+      <div class="section-tag sr">Get In Touch</div>
+      <h2 class="sr d1">Ready for<br><span class="accent">MARS?</span></h2>
+      <p class="sr d2">Whether you need a one-time service or a long-term partner — our team is ready. Reach out and let's build something together.</p>
+      <div class="phone-list sr d2">
+        <div class="phone-item"><div class="phone-icon">📞</div><a href="tel:07568667076" class="phone-num">07568 667 076</a></div>
+        <div class="phone-item"><div class="phone-icon">📞</div><a href="tel:0674134622" class="phone-num">067 413 4622</a></div>
+        <div class="phone-item"><div class="phone-icon">📞</div><a href="tel:0745113200" class="phone-num">074 511 3200</a></div>
+        <div class="phone-item"><div class="phone-icon">📞</div><a href="tel:0625536906" class="phone-num">062 553 6906</a></div>
+      </div>
+      <div class="email-row sr d3">
+        <div class="phone-icon">✉️</div>
+        <a href="mailto:sencason@gmail.com">sencason@gmail.com</a>
+      </div>
+    </div>
+    <div class="contact-right sr-r">
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="John"/></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Doe"/></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="john@company.com"/></div>
+      <div class="form-group"><label>Service Required</label>
+        <select>
+          <option value="">Select a service</option>
+          <option>Cleaning Services</option>
+          <option>Construction</option>
+          <option>Logistics</option>
+          <option>Poultry Supply</option>
+          <option>Multiple Services</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Message</label><textarea placeholder="Tell us about your project..."></textarea></div>
+      <button class="form-submit">Send Message</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="foot-brand">
+      <div class="logo-area" style="text-decoration:none;">
+        <svg class="logo-hex" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:38px;height:38px;">
+          <polygon points="50,5 91,27.5 91,72.5 50,95 9,72.5 9,27.5" fill="#1565C0"/>
+          <text x="50" y="57" font-family="Bebas Neue,sans-serif" font-size="24" fill="white" text-anchor="middle" letter-spacing="1">M</text>
+        </svg>
+        <div class="logo-text"><strong>MARS</strong><span>Resource Solutions</span></div>
+      </div>
+      <p>Modern Advanced Resource Solutions — your single trusted partner for cleaning, construction, logistics and poultry supply.</p>
+    </div>
+    <div class="foot-col">
+      <h4>Services</h4>
+      <a href="#services">Cleaning Services</a>
+      <a href="#services">Construction</a>
+      <a href="#services">Logistics</a>
+      <a href="#services">Poultry Supply</a>
+    </div>
+    <div class="foot-col">
+      <h4>Company</h4>
+      <a href="#about">About Us</a>
+      <a href="#why">Why MARS</a>
+      <a href="#clients">Our Clients</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="foot-col">
+      <h4>Contact</h4>
+      <a href="tel:07568667076">07568 667 076</a>
+      <a href="tel:0674134622">067 413 4622</a>
+      <a href="mailto:sencason@gmail.com">sencason@gmail.com</a>
+      <a href="#">Dar es Salaam, Tanzania</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Modern Advanced Resource Solutions (MARS). All rights reserved.</span>
+    <div class="social-links">
+      <a href="#" title="LinkedIn">in</a>
+      <a href="#" title="Twitter/X">𝕏</a>
+      <a href="#" title="Instagram">📷</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* CURSOR */
+  const cd=document.getElementById('cur'),cr=document.getElementById('cur2');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function tc(){cd.style.left=mx+'px';cd.style.top=my+'px';rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cr.style.left=rx+'px';cr.style.top=ry+'px';requestAnimationFrame(tc);})();
+  document.querySelectorAll('a,button,.svc-card,.pillar,.flip-card,.gcell,.feat-item,.client-logo').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+  });
+
+  /* MAGNETIC BUTTONS */
+  document.querySelectorAll('.btn-primary,.btn-outline,.nav-cta,.form-submit').forEach(b=>{
+    b.addEventListener('mousemove',e=>{
+      const r=b.getBoundingClientRect();
+      const dx=(e.clientX-r.left-r.width/2)*.25;
+      const dy=(e.clientY-r.top-r.height/2)*.25;
+      b.style.transform=`translate(${dx}px,${dy}px)`;
+    });
+    b.addEventListener('mouseleave',()=>{b.style.transform='';});
+  });
+
+  /* NAV */
+  window.addEventListener('scroll',()=>{
+    document.getElementById('hdr').classList.toggle('scrolled',window.scrollY>60);
+  },{passive:true});
+
+  /* LOADER */
+  const segs=['hs1','hs2','hs3','hs4','hs5','hs6'];
+  const ltl=gsap.timeline({onComplete:shatter,delay:.3});
+  segs.forEach((id,i)=>ltl.to('#'+id,{strokeDashoffset:0,duration:.22,ease:'power2.inOut'},i*.2));
+  ltl.to('#msig',{strokeDashoffset:0,duration:.65,ease:'power3.inOut'},1.4);
+  ltl.to('#sw',{attr:{r:80},opacity:.8,duration:.5,ease:'power2.out'},2.2)
+     .to('#sw',{opacity:0,duration:.3},2.65);
+
+  function shatter(){
+    const sh=document.getElementById('shatter');
+    sh.style.display='block';
+    const W=window.innerWidth,H=window.innerHeight;
+    for(let i=0;i<18;i++){
+      const s=document.createElement('div');s.className='shard';
+      const x=Math.random()*W,y=Math.random()*H,w=80+Math.random()*220,h=80+Math.random()*180;
+      s.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;clip-path:polygon(${rp()},${rp()},${rp()},${rp()})`;
+      sh.appendChild(s);
+    }
+    function rp(){return`${~~(Math.random()*100)}% ${~~(Math.random()*100)}%`;}
+    document.getElementById('loader').style.display='none';
+    gsap.fromTo('.shard',{opacity:1,scale:1},{opacity:0,scale:0,rotation:()=>gsap.utils.random(-50,50),x:()=>gsap.utils.random(-250,250),y:()=>gsap.utils.random(-250,250),duration:.85,stagger:.03,ease:'power3.in',onComplete(){sh.style.display='none';initHero();}});
+  }
+
+  function initHero(){
+    gsap.to('#hb',{opacity:1,duration:.6,ease:'power2.out'});
+    gsap.to('#ht',{opacity:1,y:0,duration:.9,ease:'power3.out',delay:.2});
+    gsap.to('#hs',{opacity:1,y:0,duration:.8,ease:'power2.out',delay:.5});
+    gsap.to('#hbtn',{opacity:1,y:0,duration:.8,ease:'power2.out',delay:.7});
+    gsap.to('#him',{opacity:1,x:0,duration:1,ease:'power3.out',delay:.4});
+    gsap.to('#hibadge',{opacity:1,y:0,duration:.8,ease:'back.out(1.5)',delay:.9});
+    gsap.to('#hdots',{opacity:.4,duration:1,delay:.6});
+  }
+
+  /* set initial states for hero right */
+  gsap.set('#him',{opacity:0,x:40});
+  gsap.set('#hibadge',{opacity:0,y:20});
+
+  /* CLIENTS TICKER */
+  let tickX=0;
+  (function tick(){
+    tickX-=.5;
+    const w=document.getElementById('clients-tick').scrollWidth/2;
+    if(Math.abs(tickX)>w)tickX=0;
+    document.getElementById('clients-tick').style.transform=`translateX(${tickX}px)`;
+    requestAnimationFrame(tick);
+  })();
+
+  /* STATS COUNTER */
+  const io2=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting)return;
+      const nums=e.target.querySelectorAll('.stat-num[data-target]');
+      nums.forEach(el=>{
+        const target=+el.dataset.target;
+        let cur=0;
+        const step=target/60;
+        const t=setInterval(()=>{
+          cur=Math.min(cur+step,target);
+          el.textContent=Math.round(cur)+(target===98?'%':target===200?'+':target===4?'':'+');
+          if(cur>=target)clearInterval(t);
+        },20);
+      });
+      io2.unobserve(e.target);
+    });
+  },{threshold:.5});
+  document.querySelectorAll('.stats-band').forEach(el=>io2.observe(el));
+
+  /* SCROLL REVEAL */
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');io.unobserve(e.target);}});
+  },{threshold:.1});
+  document.querySelectorAll('.sr,.sr-l,.sr-r').forEach(el=>io.observe(el));
+
+  /* MARQUEE */
+  let m1=0,m2=0,m3=0;
+  (function ml(){
+    m1-=.7;m2+=.55;m3-=.45;
+    const w1=document.getElementById('mt1').scrollWidth/2;
+    const w2=document.getElementById('mt2').scrollWidth/2;
+    const w3=document.getElementById('mt3').scrollWidth/2;
+    if(Math.abs(m1)>w1)m1=0;
+    if(m2>0)m2=-w2;
+    if(Math.abs(m3)>w3)m3=0;
+    document.getElementById('mt1').style.transform=`translateX(${m1}px)`;
+    document.getElementById('mt2').style.transform=`translateX(${m2}px)`;
+    document.getElementById('mt3').style.transform=`translateX(${m3}px)`;
+    requestAnimationFrame(ml);
+  })();
+
+  /* DROP ANIMATION */
+  let dropLooping=false;
+  function runDrop(){
+    const folder=document.getElementById('folder-g');
+    const gl=document.getElementById('glass-line');
+    const crk=document.getElementById('crack-svg');
+    const sh=document.getElementById('flr-shad');
+    const stm=document.getElementById('steam-host');
+    const msg=document.getElementById('drop-msg');
+    stm.innerHTML='';msg.textContent='';msg.style.opacity='0';
+    gsap.set(folder,{y:0,rotation:0,filter:'blur(0px)',opacity:1,scaleX:1});
+    gsap.set(gl,{opacity:0});gsap.set(crk,{opacity:0});gsap.set(sh,{opacity:0,scaleX:.2});
+    const tl=gsap.timeline();
+    tl.to(gl,{opacity:1,duration:.3},0)
+      .to(folder,{y:220,rotation:-6,filter:'blur(1.5px)',duration:1.1,ease:'power3.in'},0)
+      .to(folder,{scaleX:1.08,y:232,duration:.06,ease:'none'},'<.92')
+      .to(crk,{opacity:1,duration:.08},'<')
+      .to(sh,{opacity:.4,scaleX:1,duration:1.1,ease:'power2.in'},0)
+      .to(folder,{y:205,scaleX:1,filter:'blur(0px)',duration:.18,ease:'power2.out'})
+      .to(folder,{y:230,duration:.14,ease:'power2.in'})
+      .to(folder,{y:215,duration:.1,ease:'power2.out'})
+      .to(folder,{y:230,duration:.09,ease:'power2.in'})
+      .to(folder,{rotation:0,duration:.2})
+      .to(crk,{opacity:0,duration:.9},'<.2')
+      .call(()=>{
+        for(let i=0;i<8;i++){
+          setTimeout(()=>{
+            const sp=document.createElement('div');
+            sp.style.cssText='position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(21,101,192,.6);pointer-events:none;';
+            stm.appendChild(sp);
+            gsap.fromTo(sp,{x:70+Math.random()*20-10,y:50,opacity:.7},{x:70+(Math.random()-.5)*40,y:-40+Math.random()*-20,opacity:0,scale:2,duration:.8,ease:'power1.out',onComplete(){sp.remove();}});
+          },i*90);
+        }
+      })
+      .call(()=>{
+        const full='Task received. MARS is on it.';let ci=0;msg.style.opacity='1';
+        function tw(){msg.textContent=full.slice(0,ci);if(ci<full.length){ci++;setTimeout(tw,44);}else{msg.innerHTML='Task received. <strong>MARS is on it.</strong>';}}
+        tw();
+      },'+=.3')
+      .call(()=>{setTimeout(()=>{if(dropLooping)runDrop();},3000);},'+=1');
+  }
+  const dObs=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!dropLooping){dropLooping=true;runDrop();dObs.disconnect();}},{threshold:.4});
+  dObs.observe(document.getElementById('drop'));
+
+})();
+</script>
+</body>
+</html>
